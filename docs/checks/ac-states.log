@@ -4,7 +4,7 @@ AC1|daily 序列条目数（区间 10 天）|10|10|docs/checks/ac1-zero-fill.log
 AC2|92 天区间 HTTP 状态|200|200|docs/checks/ac2-range.log
 AC2|93 天区间 HTTP 状态|400|400|docs/checks/ac2-range.log
 AC2|from>to HTTP 状态|400|400|docs/checks/ac2-range.log
-AC3|响应中的金额字段总数|31|31|docs/checks/ac3-money.log
+AC3|响应中的金额字段总数|23|23|docs/checks/ac3-money.log
 AC3|非整数金额字段个数|0|0|docs/checks/ac3-money.log
 AC4|无权角色访问 3 接口返回 403 的次数|9|9|docs/checks/ac4-permission.log
 AC4|无权角色访问未返回 403 的次数|0|0|docs/checks/ac4-permission.log
