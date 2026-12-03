@@ -1,0 +1,667 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "会员空间平台 · 网关用量与配额查询接口",
+    "description": "会员空间平台 · 模型网关用量与配额查询接口（只读）。\n\n- /api/gw/usage/summary：区间内按功能汇总用量\n- /api/gw/usage/daily：按日序列，缺数据补 0\n- /api/gw/quotas/status：各功能当前周期配额状态\n\n金额字段一律是整数分（cost_fen），比率字段是 0~1 之间的比例。\n可读角色：网关管理员、运营主管；其它角色返回 403。",
+    "version": "1.0.0"
+  },
+  "paths": {
+    "/api/gw/usage/summary": {
+      "get": {
+        "tags": [
+          "网关用量与配额"
+        ],
+        "summary": "按功能汇总区间用量",
+        "description": "区间内按功能汇总 calls / success_rate / prompt_tokens / completion_tokens / cost_fen。",
+        "operationId": "usage_summary_api_gw_usage_summary_get",
+        "parameters": [
+          {
+            "name": "from",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "区间起始日（含），YYYY-MM-DD",
+              "title": "From"
+            },
+            "description": "区间起始日（含），YYYY-MM-DD"
+          },
+          {
+            "name": "to",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "区间结束日（含），YYYY-MM-DD",
+              "title": "To"
+            },
+            "description": "区间结束日（含），YYYY-MM-DD"
+          },
+          {
+            "name": "feature_code",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "按功能编码过滤；不传表示全部功能",
+              "title": "Feature Code"
+            },
+            "description": "按功能编码过滤；不传表示全部功能"
+          },
+          {
+            "name": "model_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "按模型过滤；不传表示全部模型",
+              "title": "Model Id"
+            },
+            "description": "按模型过滤；不传表示全部模型"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UsageSummaryResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "区间非法（超过 92 天或起始日晚于结束日）"
+          },
+          "403": {
+            "description": "角色无权读取"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/gw/usage/daily": {
+      "get": {
+        "tags": [
+          "网关用量与配额"
+        ],
+        "summary": "按日返回用量序列",
+        "description": "按日序列；区间内每一天都有条目，没有数据的天数各数值为 0。",
+        "operationId": "usage_daily_api_gw_usage_daily_get",
+        "parameters": [
+          {
+            "name": "from",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "区间起始日（含），YYYY-MM-DD",
+              "title": "From"
+            },
+            "description": "区间起始日（含），YYYY-MM-DD"
+          },
+          {
+            "name": "to",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "date"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "区间结束日（含），YYYY-MM-DD",
+              "title": "To"
+            },
+            "description": "区间结束日（含），YYYY-MM-DD"
+          },
+          {
+            "name": "feature_code",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "按功能编码过滤；不传表示全部功能合计",
+              "title": "Feature Code"
+            },
+            "description": "按功能编码过滤；不传表示全部功能合计"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DailyUsageResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "区间非法（超过 92 天或起始日晚于结束日）"
+          },
+          "403": {
+            "description": "角色无权读取"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/gw/quotas/status": {
+      "get": {
+        "tags": [
+          "网关用量与配额"
+        ],
+        "summary": "各功能当前周期配额状态",
+        "description": "每个功能当前周期的已用量、上限、使用比例与重置时刻。",
+        "operationId": "quota_status_api_gw_quotas_status_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/QuotaStatusResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "角色无权读取"
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "DailyUsageItem": {
+        "properties": {
+          "stat_date": {
+            "type": "string",
+            "format": "date",
+            "title": "Stat Date",
+            "description": "统计日"
+          },
+          "calls": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Calls"
+          },
+          "success_rate": {
+            "type": "number",
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Success Rate"
+          },
+          "prompt_tokens": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Prompt Tokens"
+          },
+          "completion_tokens": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Completion Tokens"
+          },
+          "cost_fen": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Cost Fen",
+            "description": "费用，整数分"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "stat_date",
+          "calls",
+          "success_rate",
+          "prompt_tokens",
+          "completion_tokens",
+          "cost_fen"
+        ],
+        "title": "DailyUsageItem",
+        "description": "某一天的用量；当天无调用时各数值均为 0（缺数据补 0）。"
+      },
+      "DailyUsageResponse": {
+        "properties": {
+          "range_from": {
+            "type": "string",
+            "format": "date",
+            "title": "Range From"
+          },
+          "range_to": {
+            "type": "string",
+            "format": "date",
+            "title": "Range To"
+          },
+          "feature_code": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Feature Code"
+          },
+          "daily": {
+            "items": {
+              "$ref": "#/components/schemas/DailyUsageItem"
+            },
+            "type": "array",
+            "title": "Daily",
+            "description": "按日序列，区间内每一天都有条目，缺数据补 0"
+          },
+          "data_source": {
+            "type": "string",
+            "title": "Data Source",
+            "description": "实时计数来源标记（redis / memory 等）"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "range_from",
+          "range_to",
+          "daily",
+          "data_source"
+        ],
+        "title": "DailyUsageResponse",
+        "description": "GET /api/gw/usage/daily 的响应体。"
+      },
+      "FeatureUsage": {
+        "properties": {
+          "feature_code": {
+            "type": "string",
+            "title": "Feature Code",
+            "description": "功能编码"
+          },
+          "calls": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Calls"
+          },
+          "success_rate": {
+            "type": "number",
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Success Rate"
+          },
+          "prompt_tokens": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Prompt Tokens"
+          },
+          "completion_tokens": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Completion Tokens"
+          },
+          "cost_fen": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Cost Fen",
+            "description": "费用，整数分"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "feature_code",
+          "calls",
+          "success_rate",
+          "prompt_tokens",
+          "completion_tokens",
+          "cost_fen"
+        ],
+        "title": "FeatureUsage",
+        "description": "单个功能的区间内用量汇总。"
+      },
+      "HTTPValidationError": {
+        "properties": {
+          "detail": {
+            "items": {
+              "$ref": "#/components/schemas/ValidationError"
+            },
+            "type": "array",
+            "title": "Detail"
+          }
+        },
+        "type": "object",
+        "title": "HTTPValidationError"
+      },
+      "QuotaStatusItem": {
+        "properties": {
+          "feature_code": {
+            "type": "string",
+            "title": "Feature Code"
+          },
+          "period_type": {
+            "type": "string",
+            "title": "Period Type",
+            "description": "配额周期类型（daily / weekly / monthly 等）"
+          },
+          "period_start": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Period Start",
+            "description": "当前周期起始时刻"
+          },
+          "reset_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Reset At",
+            "description": "当前周期重置时刻"
+          },
+          "used_calls": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Used Calls"
+          },
+          "limit_calls": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Limit Calls"
+          },
+          "used_cost_fen": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Used Cost Fen",
+            "description": "当前周期已用费用，整数分"
+          },
+          "limit_cost_fen": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Limit Cost Fen",
+            "description": "当前周期费用上限，整数分"
+          },
+          "calls_ratio": {
+            "type": "number",
+            "minimum": 0.0,
+            "title": "Calls Ratio",
+            "description": "调用量使用比例（比率，非金额）"
+          },
+          "spend_ratio": {
+            "type": "number",
+            "minimum": 0.0,
+            "title": "Spend Ratio",
+            "description": "费用使用比例（比率，非金额）"
+          },
+          "usage_ratio": {
+            "type": "number",
+            "minimum": 0.0,
+            "title": "Usage Ratio",
+            "description": "使用比例，取调用量与费用比例的较大者（比率，非金额）"
+          },
+          "over_limit": {
+            "type": "boolean",
+            "title": "Over Limit",
+            "description": "是否已超过上限"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "feature_code",
+          "period_type",
+          "period_start",
+          "reset_at",
+          "used_calls",
+          "limit_calls",
+          "used_cost_fen",
+          "limit_cost_fen",
+          "calls_ratio",
+          "spend_ratio",
+          "usage_ratio",
+          "over_limit"
+        ],
+        "title": "QuotaStatusItem",
+        "description": "单个功能在当前周期的配额状态。"
+      },
+      "QuotaStatusResponse": {
+        "properties": {
+          "quotas": {
+            "items": {
+              "$ref": "#/components/schemas/QuotaStatusItem"
+            },
+            "type": "array",
+            "title": "Quotas",
+            "description": "每个功能的当前周期配额状态"
+          },
+          "data_source": {
+            "type": "string",
+            "title": "Data Source",
+            "description": "实时计数来源标记（redis / memory 等）"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "quotas",
+          "data_source"
+        ],
+        "title": "QuotaStatusResponse",
+        "description": "GET /api/gw/quotas/status 的响应体。"
+      },
+      "UsageSummaryResponse": {
+        "properties": {
+          "range_from": {
+            "type": "string",
+            "format": "date",
+            "title": "Range From",
+            "description": "区间起始日（含）"
+          },
+          "range_to": {
+            "type": "string",
+            "format": "date",
+            "title": "Range To",
+            "description": "区间结束日（含）"
+          },
+          "feature_code": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Feature Code",
+            "description": "功能过滤条件，未传表示全部功能"
+          },
+          "model_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Model Id",
+            "description": "模型过滤条件，未传表示全部模型"
+          },
+          "features": {
+            "items": {
+              "$ref": "#/components/schemas/FeatureUsage"
+            },
+            "type": "array",
+            "title": "Features",
+            "description": "按功能汇总的用量"
+          },
+          "totals": {
+            "$ref": "#/components/schemas/UsageTotals",
+            "description": "区间整体汇总"
+          },
+          "data_source": {
+            "type": "string",
+            "title": "Data Source",
+            "description": "实时计数来源标记（redis / memory 等）"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "range_from",
+          "range_to",
+          "features",
+          "totals",
+          "data_source"
+        ],
+        "title": "UsageSummaryResponse",
+        "description": "GET /api/gw/usage/summary 的响应体。"
+      },
+      "UsageTotals": {
+        "properties": {
+          "calls": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Calls",
+            "description": "调用次数"
+          },
+          "success_rate": {
+            "type": "number",
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Success Rate",
+            "description": "成功率（比率，非金额）"
+          },
+          "prompt_tokens": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Prompt Tokens",
+            "description": "输入 token 数"
+          },
+          "completion_tokens": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Completion Tokens",
+            "description": "输出 token 数"
+          },
+          "cost_fen": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Cost Fen",
+            "description": "费用，整数分"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "calls",
+          "success_rate",
+          "prompt_tokens",
+          "completion_tokens",
+          "cost_fen"
+        ],
+        "title": "UsageTotals",
+        "description": "用量汇总（按功能或整体）。金额字段是整数分。"
+      },
+      "ValidationError": {
+        "properties": {
+          "loc": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                }
+              ]
+            },
+            "type": "array",
+            "title": "Location"
+          },
+          "msg": {
+            "type": "string",
+            "title": "Message"
+          },
+          "type": {
+            "type": "string",
+            "title": "Error Type"
+          }
+        },
+        "type": "object",
+        "required": [
+          "loc",
+          "msg",
+          "type"
+        ],
+        "title": "ValidationError"
+      }
+    }
+  }
+}

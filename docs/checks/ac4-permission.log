@@ -1,0 +1,18 @@
+role=sales_rep url=/api/gw/usage/summary http_status=403 error_code=FORBIDDEN
+role=sales_rep url=/api/gw/usage/daily http_status=403 error_code=FORBIDDEN
+role=sales_rep url=/api/gw/quotas/status http_status=403 error_code=FORBIDDEN
+role=member url=/api/gw/usage/summary http_status=403 error_code=FORBIDDEN
+role=member url=/api/gw/usage/daily http_status=403 error_code=FORBIDDEN
+role=member url=/api/gw/quotas/status http_status=403 error_code=FORBIDDEN
+role=auditor url=/api/gw/usage/summary http_status=403 error_code=FORBIDDEN
+role=auditor url=/api/gw/usage/daily http_status=403 error_code=FORBIDDEN
+role=auditor url=/api/gw/quotas/status http_status=403 error_code=FORBIDDEN
+role=gw_admin url=/api/gw/usage/summary http_status=200
+role=gw_admin url=/api/gw/usage/daily http_status=200
+role=gw_admin url=/api/gw/quotas/status http_status=200
+role=ops_supervisor url=/api/gw/usage/summary http_status=200
+role=ops_supervisor url=/api/gw/usage/daily http_status=200
+role=ops_supervisor url=/api/gw/quotas/status http_status=200
+forbidden_403_count=9
+non_forbidden_count=0
+allowed_200_count=6

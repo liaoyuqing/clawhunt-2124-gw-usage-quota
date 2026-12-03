@@ -1,0 +1,5 @@
+[lint]
+select = ["E4", "E7", "E9", "F", "I", "UP", "B", "SIM", "RUF"]
+# B008: FastAPI 依赖注入要求在参数默认值里调用 Depends/Query，属框架惯用法。
+# RUF001/RUF002/RUF003: 本项目文档与注释用中文书写，全角标点是有意为之。
+ignore = ["B008", "RUF001", "RUF002", "RUF003"]

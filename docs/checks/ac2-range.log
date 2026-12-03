@@ -1,0 +1,4 @@
+case=92 天区间 http_status=200 error_code=
+case=93 天区间 http_status=400 error_code=RANGE_TOO_LONG
+case=from>to http_status=400 error_code=INVALID_RANGE
+observed_statuses=200,400,400

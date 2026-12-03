@@ -1,0 +1,31 @@
+case=1 defect=AC1-去掉缺数据补零 expect_red_ac=AC1
+  patched_files=app/services/usage_service.py
+  checks_exit_code=1
+  mismatched_rows_for_AC1=2
+    AC1|daily 缺数据日期的数值|0|非0|docs/checks/ac1-zero-fill.log
+    AC1|daily 序列条目数（区间 10 天）|10|8|docs/checks/ac1-zero-fill.log
+  verdict=RED_AS_EXPECTED
+
+case=2 defect=AC2-放宽区间上限 expect_red_ac=AC2
+  patched_files=scripts/_harness.py
+  checks_exit_code=1
+  mismatched_rows_for_AC2=1
+    AC2|93 天区间 HTTP 状态|400|200|docs/checks/ac2-range.log
+  verdict=RED_AS_EXPECTED
+
+case=3 defect=AC3-金额改成浮点数 expect_red_ac=AC3
+  patched_files=app/schemas.py,app/schemas.py,app/schemas.py
+  checks_exit_code=1
+  mismatched_rows_for_AC3=1
+    AC3|非整数金额字段个数|0|9|docs/checks/ac3-money.log
+  verdict=RED_AS_EXPECTED
+
+case=4 defect=AC4-禁用角色校验（is_allowed_role 恒真） expect_red_ac=AC4
+  patched_files=app/security/iam.py
+  checks_exit_code=1
+  mismatched_rows_for_AC4=2
+    AC4|无权角色访问 3 接口返回 403 的次数|9|0|docs/checks/ac4-permission.log
+    AC4|无权角色访问未返回 403 的次数|0|9|docs/checks/ac4-permission.log
+  verdict=RED_AS_EXPECTED
+
+summary=ALL_DEFECTS_CAUGHT

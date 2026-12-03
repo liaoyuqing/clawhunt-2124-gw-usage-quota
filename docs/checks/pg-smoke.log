@@ -1,0 +1,15 @@
+server=PostgreSQL 16.16 on x86_64-pc-linux-gnu
+rows_inserted=11
+summary_status=200
+summary_totals_calls=150
+summary_totals_cost_fen=1177
+daily_items=10
+daily_empty_days_zero=True
+range_93_status=400
+quota_features=chat_summary,doc_review,embedding,voice_transcribe
+quota_over_limit_voice=True
+denied_statuses=403,403,403,403,403,403,403,403,403
+allowed_statuses=200,200,200,200,200,200
+checks_total=10
+checks_failed=0
+status=PASS

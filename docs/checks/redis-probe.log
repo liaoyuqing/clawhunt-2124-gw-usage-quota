@@ -1,0 +1,10 @@
+redis_url=redis://<redacted> password=set
+ping=True
+redis_version=7.2.14
+written_calls=6
+written_cost_fen=90
+features=doc_review
+models=m-nova-mini
+counter_roundtrip_ok=True
+status=PASS
+residual_keys_after_cleanup=0
