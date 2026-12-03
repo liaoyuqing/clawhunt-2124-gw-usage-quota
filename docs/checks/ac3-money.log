@@ -1,9 +1,9 @@
 url=/api/gw/usage/summary http_status=200 money_fields=5 non_int_money=0
-  raw_money_literals=520,490,72,95,1177
+  raw_money_literals=970,940,144,95,2149
   raw_float_money_literals=
 url=/api/gw/usage/daily http_status=200 money_fields=10 non_int_money=0
-  raw_money_literals=120,240,90,300,0,150,60,0,12,205
+  raw_money_literals=240,480,180,600,0,300,120,0,24,205
   raw_float_money_literals=
-url=/api/gw/quotas/status http_status=200 money_fields=8 non_int_money=0
+url=/api/gw/quotas/status http_status=200 money_fields=16 non_int_money=0
   raw_money_literals=
   raw_float_money_literals=

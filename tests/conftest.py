@@ -5,6 +5,7 @@
 
 from __future__ import annotations
 
+import os
 import uuid
 from datetime import UTC, date, datetime
 from pathlib import Path
@@ -19,6 +20,10 @@ from app.counters.base import CounterValue
 from app.counters.memory import InMemoryUsageCounter
 from app.db_models import Base, GwFeatureQuota, GwUsageDaily
 from app.main import create_app
+
+#: 本套用例显式启用「请求头角色桩」；应用默认是 fail-closed（未设置即全部 403），
+#: 这里必须 opt-in，否则 AC1–AC4 的授权路径无法在测试里复现。
+os.environ.setdefault("GW_IAM_MODE", "stub")
 
 #: 测试里固定的「当天」，保证用例确定性
 FIXED_TODAY = date(2026, 3, 10)

@@ -28,4 +28,12 @@ case=4 defect=AC4-禁用角色校验（is_allowed_role 恒真） expect_red_ac=A
     AC4|无权角色访问未返回 403 的次数|0|9|docs/checks/ac4-permission.log
   verdict=RED_AS_EXPECTED
 
+case=5 defect=AC5-IAM 默认改为 fail-open（无条件启用请求头角色桩） expect_red_ac=AC5
+  patched_files=app/security/iam.py
+  checks_exit_code=1
+  mismatched_rows_for_AC5=2
+    AC5|默认模式（未设置 GW_IAM_MODE）自报 gw_admin 仍 403 的次数|3|0|docs/checks/ac5-iam-mode.log
+    AC5|默认模式未返回 403 的次数|0|3|docs/checks/ac5-iam-mode.log
+  verdict=RED_AS_EXPECTED
+
 summary=ALL_DEFECTS_CAUGHT

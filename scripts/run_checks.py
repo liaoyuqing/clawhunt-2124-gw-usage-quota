@@ -7,6 +7,9 @@
 - docs/checks/ac3-money.log
 - docs/checks/ac4-permission.log
 
+另附安全姿态检查（AC5）：应用默认 fail-closed，只有显式 GW_IAM_MODE=stub 才启用
+请求头角色桩；这些行同样以固定的 5 列格式追加进 ac-states.log。
+
 用法：python scripts/run_checks.py
 退出码：0 全部通过；1 有检查项不达标。
 """
@@ -15,6 +18,7 @@ from __future__ import annotations
 
 import contextlib
 import json
+import os
 import re
 import sys
 from pathlib import Path
@@ -173,6 +177,51 @@ def main() -> int:
     record("AC4", "无权角色访问 3 接口返回 403 的次数", 9, forbidden_count, "docs/checks/ac4-permission.log")
     record("AC4", "无权角色访问未返回 403 的次数", 0, non_forbidden, "docs/checks/ac4-permission.log")
     record("AC4", "有权角色访问 3 接口返回 200 的次数", 6, allowed_ok, "docs/checks/ac4-permission.log")
+
+    # ---------- AC5：IAM 默认 fail-closed ----------
+    ac5_lines: list[str] = []
+    endpoints5 = [
+        ("/api/gw/usage/summary", {"from": "2026-03-01", "to": "2026-03-10"}),
+        ("/api/gw/usage/daily", {"from": "2026-03-01", "to": "2026-03-10"}),
+        ("/api/gw/quotas/status", {}),
+    ]
+    # 默认模式（未设置 GW_IAM_MODE）另建一个应用：即使自报 gw_admin 也必须 403。
+    saved_mode = os.environ.pop("GW_IAM_MODE", None)
+    try:
+        default_client, _default_state = build_harness(work_dir, name="gw_usage_checks_default")
+        default_statuses = []
+        for url, params in endpoints5:
+            res = default_client.get(url, params=params, headers={"X-GW-Roles": "gw_admin"})
+            default_statuses.append(res.status_code)
+            ac5_lines.append(f"mode=default url={url} role=self_declared_gw_admin http_status={res.status_code}")
+    finally:
+        if saved_mode is not None:
+            os.environ["GW_IAM_MODE"] = saved_mode
+    ac5_lines.append("default_mode_statuses=" + ",".join(str(item) for item in default_statuses))
+
+    # 显式 stub 模式：带合法角色头 200；缺角色头 403。
+    stub_allowed = 0
+    stub_missing_header_denied = 0
+    for url, params in endpoints5:
+        res = client.get(url, params=params, headers=ADMIN_HEADERS)
+        if res.status_code == 200:
+            stub_allowed += 1
+        ac5_lines.append(f"mode=stub url={url} with_role_header http_status={res.status_code}")
+        res = client.get(url, params=params)
+        if res.status_code == 403:
+            stub_missing_header_denied += 1
+        ac5_lines.append(f"mode=stub url={url} without_role_header http_status={res.status_code}")
+    ac5_lines.append("stub_allowed_200_count=" + str(stub_allowed))
+    ac5_lines.append("stub_missing_header_403_count=" + str(stub_missing_header_denied))
+    (CHECK_DIR / "ac5-iam-mode.log").write_text("\n".join(ac5_lines) + "\n", encoding="utf-8")
+    record("AC5", "默认模式（未设置 GW_IAM_MODE）自报 gw_admin 仍 403 的次数", 3,
+           sum(1 for code in default_statuses if code == 403), "docs/checks/ac5-iam-mode.log")
+    record("AC5", "默认模式未返回 403 的次数", 0,
+           sum(1 for code in default_statuses if code != 403), "docs/checks/ac5-iam-mode.log")
+    record("AC5", "显式 stub 模式带合法角色头返回 200 的次数", 3, stub_allowed,
+           "docs/checks/ac5-iam-mode.log")
+    record("AC5", "显式 stub 模式缺角色头返回 403 的次数", 3, stub_missing_header_denied,
+           "docs/checks/ac5-iam-mode.log")
 
     # ---------- 写 ac-states.log ----------
     header = "# AC编号|状态项|期望值|实测值|证据文件"

@@ -5,6 +5,7 @@
 
 from __future__ import annotations
 
+import os
 import uuid
 from datetime import UTC, date, datetime
 from pathlib import Path
@@ -18,6 +19,9 @@ from app.counters.base import CounterValue
 from app.counters.memory import InMemoryUsageCounter
 from app.db_models import Base, GwFeatureQuota, GwUsageDaily
 from app.main import create_app
+
+#: 验收脚本显式启用角色桩（应用默认 fail-closed）；AC5 会单独构造默认模式的应用做对照。
+os.environ.setdefault("GW_IAM_MODE", "stub")
 
 FIXED_TODAY = date(2026, 3, 10)
 ORG_ID = uuid.UUID("11111111-1111-4111-8111-111111111111")
@@ -54,9 +58,12 @@ SUPERVISOR_HEADERS = {"X-GW-Roles": "ops_supervisor"}
 DENIED_ROLES = ("sales_rep", "member", "auditor")
 
 
-def build_harness(work_dir: Path) -> tuple[TestClient, dict]:
-    """构造一个带虚构数据的测试客户端，返回（客户端, 应用状态）。"""
-    db_path = (work_dir / "gw_usage_checks.db").as_posix()
+def build_harness(work_dir: Path, name: str = "gw_usage_checks") -> tuple[TestClient, dict]:
+    """构造一个带虚构数据的测试客户端，返回（客户端, 应用状态）。
+
+    name 用于区分同一目录下多次构造的库文件（例如默认 IAM 模式与 stub 模式的对照）。
+    """
+    db_path = (work_dir / f"{name}.db").as_posix()
     engine = create_engine(f"sqlite+pysqlite:///{db_path}", future=True,
                            connect_args={"check_same_thread": False})
     Base.metadata.create_all(engine)

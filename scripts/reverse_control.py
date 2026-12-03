@@ -4,14 +4,15 @@
 要求对应的 AC 状态项「期望值 != 实测值」且脚本以非 0 退出。
 原工程目录不受影响（缺陷只注入副本）。
 
-四类缺陷：
+五类缺陷：
 - AC1：daily 不再为缺数据的日期补 0（直接把那天从序列里去掉）。
 - AC2：把区间上限从 92 天放宽到 1000 天。
 - AC3：把 cost_fen / used_cost_fen / limit_cost_fen 从整数改成浮点数。
 - AC4：把 sales_rep 加进可读角色集合。
+- AC5：把 IAM 默认模式改成 fail-open（无条件启用请求头角色桩）。
 
 用法：python scripts/reverse_control.py
-退出码：0 表示四类缺陷都如期让检查变红；1 表示有缺陷没被抓到。
+退出码：0 表示五类缺陷都如期让检查变红；1 表示有缺陷没被抓到。
 """
 
 from __future__ import annotations
@@ -70,6 +71,17 @@ DEFECTS: list[tuple[str, str, list[tuple[str, str, str]]]] = [
                 "app/security/iam.py",
                 "    return identity.has_any(allowed)",
                 "    return True",
+            ),
+        ],
+    ),
+    (
+        "AC5-IAM 默认改为 fail-open（无条件启用请求头角色桩）",
+        "AC5",
+        [
+            (
+                "app/security/iam.py",
+                '    if _iam_mode() != IAM_MODE_STUB:\n        return DenyAllRoleResolver()',
+                '    if False:\n        return DenyAllRoleResolver()',
             ),
         ],
     ),

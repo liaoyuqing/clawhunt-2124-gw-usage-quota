@@ -1,0 +1,12 @@
+mode=default url=/api/gw/usage/summary role=self_declared_gw_admin http_status=403
+mode=default url=/api/gw/usage/daily role=self_declared_gw_admin http_status=403
+mode=default url=/api/gw/quotas/status role=self_declared_gw_admin http_status=403
+default_mode_statuses=403,403,403
+mode=stub url=/api/gw/usage/summary with_role_header http_status=200
+mode=stub url=/api/gw/usage/summary without_role_header http_status=403
+mode=stub url=/api/gw/usage/daily with_role_header http_status=200
+mode=stub url=/api/gw/usage/daily without_role_header http_status=403
+mode=stub url=/api/gw/quotas/status with_role_header http_status=200
+mode=stub url=/api/gw/quotas/status without_role_header http_status=403
+stub_allowed_200_count=3
+stub_missing_header_403_count=3

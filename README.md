@@ -49,7 +49,8 @@ python -m pip install -r requirements-dev.txt   # 可选：类型检查与静态
 | `GW_REDIS_KEY_PREFIX` | 否 | `gw:usage:` | 计数器键前缀 |
 | `GW_MAX_RANGE_DAYS` | 否 | `92` | 允许查询的最大区间天数 |
 | `GW_DEFAULT_WINDOW_DAYS` | 否 | `30` | 未传 from/to 时的默认回看天数 |
-| `GW_ROLE_HEADER` | 否 | `X-GW-Roles` | 角色清单所在请求头 |
+| `GW_IAM_MODE` | 否 | 空（fail-closed） | 角色解析模式；只有显式设为 `stub` 才启用请求头角色桩，其它取值一律拒绝所有请求（403） |
+| `GW_ROLE_HEADER` | 否 | `X-GW-Roles` | 角色清单所在请求头（仅 `GW_IAM_MODE=stub` 时生效） |
 | `GW_READ_ROLES` | 否 | 网关管理员 + 运营主管 | 可读角色白名单（逗号分隔，可用角色码或中文名） |
 | `GW_ALLOW_COUNTER_FALLBACK` | 否 | `true` | Redis 不可用时是否退回内存实现 |
 | `GW_SCOPE_BY_ORG` | 否 | `false` | 是否按请求头里的组织/站点过滤数据 |
@@ -72,6 +73,9 @@ set GW_DATABASE_URL=postgresql+psycopg://<user>:<password>@<host>:5432/<db>
 set GW_REDIS_URL=redis://:<password>@<host>:6379/5
 python -m uvicorn app.main:app --host <bind-address> --port 8000
 ```
+
+未设置 `GW_IAM_MODE` 时三个接口对任何请求都返回 403（fail-closed 安全默认），
+本地联调需显式 `set GW_IAM_MODE=stub` 才启用请求头角色桩。
 
 OpenAPI 文档在 `/openapi.json`，交互式文档在 `/docs`；`/healthz` 返回计数来源标记
 （`redis` 或 `memory:...`），便于确认计数器后端。
@@ -111,14 +115,29 @@ OpenAPI 文档在 `/openapi.json`，交互式文档在 `/docs`；`/healthz` 返�
 
 ## 权限与 S2-IAM 对接点
 
-本单角色校验使用接口桩 `app/security/iam.py`：
+本单角色校验使用接口桩 `app/security/iam.py`，并且**默认 fail-closed**：
 
 - `RoleResolver` 协议定义 `resolve(request) -> IdentityContext`；
-- 当前实现 `StubRoleResolver` 从请求头 `GW_ROLE_HEADER`（默认 `X-GW-Roles`）读取逗号分隔的角色，
-  支持角色码 `gw_admin` / `ops_supervisor` 及其中文别名；
+- **默认（未设置 `GW_IAM_MODE`，或取值不是 `stub`）**：使用 `DenyAllRoleResolver`，
+  解析出的身份没有任何角色，三个接口一律 403。默认部署**不信任任何客户端请求头**，
+  调用方自报 `gw_admin` 也无法通过；
+- **显式设置 `GW_IAM_MODE=stub`** 才会启用 `StubRoleResolver`：从请求头 `GW_ROLE_HEADER`
+  （默认 `X-GW-Roles`）读取逗号分隔的角色，支持角色码 `gw_admin` / `ops_supervisor`
+  及其中文别名；缺头或角色不在白名单仍是 403；
 - 只读白名单由 `allowed_roles_from_env()` 提供，默认是网关管理员与运营主管，可用
   `GW_READ_ROLES` 覆盖；
-- 其它角色访问三个接口一律 403。
+- 其它角色访问三个接口一律 403（错误码沿用 `FORBIDDEN`）。
+
+启用桩的示例（仅供本地联调与验收，生产不要这样设定）：
+
+```bash
+set GW_IAM_MODE=stub
+python -m uvicorn app.main:app --host <bind-address> --port 8000
+```
+
+测试与验收脚本在 `tests/conftest.py`、`scripts/_harness.py` 里显式
+`os.environ.setdefault("GW_IAM_MODE", "stub")`，因此既有 AC1–AC4 用例继续走桩；
+`tests/test_iam_default_mode.py` 单独覆盖默认 fail-closed 与显式 opt-in 两条路径。
 
 **对接 S2-IAM 时**：新写一个实现 `RoleResolver` 协议的类（内部调用 IAM 的鉴权接口，把
 token/cookie 换成 `IdentityContext`），然后在 `app/main.py` 里把 `app.state.role_resolver`
@@ -141,7 +160,7 @@ token/cookie 换成 `IdentityContext`），然后在 `app/main.py` 里把 `app.s
 ## 测试与验收
 
 ```bash
-python -m pytest tests -q          # 30 个接口测试
+python -m pytest tests -q          # 35 个接口测试
 python scripts/run_checks.py       # 逐条 AC 现算，写 docs/checks/ac-states.log
 python scripts/reverse_control.py  # 反向对照：故意改坏，检查必须变红
 python scripts/export_openapi.py   # 导出 docs/openapi.json
