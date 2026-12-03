@@ -65,7 +65,7 @@ class Settings:
             redis_key_prefix=_env_str("GW_REDIS_KEY_PREFIX", "gw:usage:") or "gw:usage:",
             max_range_days=_env_int("GW_MAX_RANGE_DAYS", MAX_RANGE_DAYS),
             default_window_days=_env_int("GW_DEFAULT_WINDOW_DAYS", DEFAULT_WINDOW_DAYS),
-            role_header=_env_str("GW_ROLE_HEADER", "X-Roles") or "X-Roles",
+            role_header=_env_str("GW_ROLE_HEADER", "X-GW-Roles") or "X-GW-Roles",
             allow_counter_fallback=_env_bool("GW_ALLOW_COUNTER_FALLBACK", True),
             scope_by_org=_env_bool("GW_SCOPE_BY_ORG", False),
         )

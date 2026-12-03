@@ -49,7 +49,7 @@ python -m pip install -r requirements-dev.txt   # 可选：类型检查与静态
 | `GW_REDIS_KEY_PREFIX` | 否 | `gw:usage:` | 计数器键前缀 |
 | `GW_MAX_RANGE_DAYS` | 否 | `92` | 允许查询的最大区间天数 |
 | `GW_DEFAULT_WINDOW_DAYS` | 否 | `30` | 未传 from/to 时的默认回看天数 |
-| `GW_ROLE_HEADER` | 否 | `X-Roles` | 角色清单所在请求头 |
+| `GW_ROLE_HEADER` | 否 | `X-GW-Roles` | 角色清单所在请求头 |
 | `GW_READ_ROLES` | 否 | 网关管理员 + 运营主管 | 可读角色白名单（逗号分隔，可用角色码或中文名） |
 | `GW_ALLOW_COUNTER_FALLBACK` | 否 | `true` | Redis 不可用时是否退回内存实现 |
 | `GW_SCOPE_BY_ORG` | 否 | `false` | 是否按请求头里的组织/站点过滤数据 |
@@ -114,7 +114,7 @@ OpenAPI 文档在 `/openapi.json`，交互式文档在 `/docs`；`/healthz` 返�
 本单角色校验使用接口桩 `app/security/iam.py`：
 
 - `RoleResolver` 协议定义 `resolve(request) -> IdentityContext`；
-- 当前实现 `StubRoleResolver` 从请求头 `GW_ROLE_HEADER`（默认 `X-Roles`）读取逗号分隔的角色，
+- 当前实现 `StubRoleResolver` 从请求头 `GW_ROLE_HEADER`（默认 `X-GW-Roles`）读取逗号分隔的角色，
   支持角色码 `gw_admin` / `ops_supervisor` 及其中文别名；
 - 只读白名单由 `allowed_roles_from_env()` 提供，默认是网关管理员与运营主管，可用
   `GW_READ_ROLES` 覆盖；
